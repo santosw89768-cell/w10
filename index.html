@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>w.s. esporte</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(270deg,#00ff88,#000,#0f0,#000);
+  background-size:800% 800%;
+  animation:fundo 10s infinite linear;
+  color:white;
+  text-align:center;
+}
+
+@keyframes fundo{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* HEADER */
+header{
+  padding:15px;
+  background:black;
+  border-bottom:3px solid #00ff88;
+  box-shadow:0 0 15px #00ff88;
+  font-size:18px;
+}
+
+/* INPUTS */
+input, select{
+  width:90%;
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+}
+
+/* BOTÕES GRANDES PRA CELULAR */
+button{
+  width:90%;
+  padding:12px;
+  margin:5px;
+  border:none;
+  border-radius:10px;
+  background:#00ff88;
+  font-weight:bold;
+  font-size:16px;
+}
+
+/* PRODUTO ESTILO CELULAR */
+.produto{
+  background:white;
+  color:black;
+  width:90%;
+  margin:10px auto;
+  padding:10px;
+  border-radius:12px;
+  box-shadow:0 0 10px #00ff88;
+}
+
+.produto img{
+  width:100%;
+  border-radius:10px;
+}
+
+/* CARRINHO */
+#carrinho{
+  background:rgba(0,0,0,0.5);
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+  font-size:14px;
+}
+
+.admin-btn{
+  background:red;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  ⚽ w.s. esporte (modo celular)
+</header>
+
+<!-- LOGIN -->
+<div>
+  <h3>🔐 Admin</h3>
+  <input type="password" id="senha" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+
+<!-- PAINEL -->
+<div id="painel" style="display:none;">
+  <h3>➕ Adicionar Produto</h3>
+
+  <input id="nome" placeholder="Nome">
+  <input id="preco" placeholder="Preço">
+  <input id="img" placeholder="URL imagem">
+
+  <select id="tipo">
+    <option value="roupa">Roupa (P-GG)</option>
+    <option value="calcado">Calçado (36-43)</option>
+  </select>
+
+  <button onclick="addProduto()">Adicionar</button>
+</div>
+
+<h2>🛒 Produtos</h2>
+<div id="loja"></div>
+
+<h2>📦 Carrinho</h2>
+<div id="carrinho"></div>
+
+<h3 id="total">Total: R$ 0</h3>
+
+<button onclick="whatsapp()">Finalizar no WhatsApp 📲</button>
+
+<script>
+
+let produtos = [
+  {nome:"Chuteira Nike",preco:199.90,img:"https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb",tipo:"calcado"},
+  {nome:"Camisa Futebol",preco:79.90,img:"https://images.unsplash.com/photo-1521412644187-c49fa049e84d",tipo:"roupa"}
+];
+
+let carrinho = [];
+let adminAtivo = false;
+
+// LOGIN
+function login(){
+  let s = document.getElementById("senha").value;
+
+  if(s==="1234"){
+    adminAtivo=true;
+    document.getElementById("painel").style.display="block";
+    render();
+    alert("Admin liberado!");
+  }else{
+    alert("Senha errada!");
+  }
+}
+
+// ADD PRODUTO
+function addProduto(){
+  produtos.push({
+    nome:nome.value,
+    preco:preco.value,
+    img:img.value,
+    tipo:tipo.value
+  });
+  render();
+}
+
+// REMOVER PRODUTO
+function removerProduto(i){
+  produtos.splice(i,1);
+  render();
+}
+
+// ADD CARRINHO
+function addCarrinho(i){
+  let tam=document.getElementById("t"+i).value;
+
+  carrinho.push({
+    nome:produtos[i].nome,
+    preco:parseFloat(produtos[i].preco),
+    tamanho:tam
+  });
+
+  atualizarCarrinho();
+}
+
+// REMOVER CARRINHO
+function removerCarrinho(i){
+  carrinho.splice(i,1);
+  atualizarCarrinho();
+}
+
+// RENDER
+function render(){
+  let loja=document.getElementById("loja");
+  loja.innerHTML="";
+
+  produtos.forEach((p,i)=>{
+
+    let t="";
+
+    if(p.tipo==="calcado"){
+      for(let x=36;x<=43;x++) t+=`<option>${x}</option>`;
+    }else{
+      t=`<option>P</option><option>M</option><option>G</option><option>GG</option>`;
+    }
+
+    loja.innerHTML+=`
+      <div class="produto">
+        <img src="${p.img}">
+        <h3>${p.nome}</h3>
+        <p>R$ ${p.preco}</p>
+
+        <select id="t${i}">
+          ${t}
+        </select>
+
+        <button onclick="addCarrinho(${i})">Adicionar</button>
+
+        ${adminAtivo?`<button class="admin-btn" onclick="removerProduto(${i})">Remover</button>`:""}
+      </div>
+    `;
+  });
+
+  atualizarCarrinho();
+}
+
+// CARRINHO
+function atualizarCarrinho(){
+  let c=document.getElementById("carrinho");
+  c.innerHTML="";
+
+  let total=0;
+
+  carrinho.forEach((p,i)=>{
+    total+=p.preco;
+
+    c.innerHTML+=`
+      <p>
+        ${p.nome} - R$ ${p.preco} (${p.tamanho})
+        <button class="admin-btn" onclick="removerCarrinho(${i})">X</button>
+      </p>
+    `;
+  });
+
+  totalEl.innerText="Total: R$ "+total.toFixed(2);
+}
+
+// WHATSAPP
+function whatsapp(){
+  let msg="Pedido w.s. esporte:%0A";
+
+  carrinho.forEach(p=>{
+    msg+=`- ${p.nome} R$ ${p.preco} Tam:${p.tamanho}%0A`;
+  });
+
+  msg+=`%0ATotal: R$ ${carrinho.reduce((a,b)=>a+b.preco,0).toFixed(2)}`;
+
+  window.open("https://wa.me/558981032073?text="+msg);
+}
+
+render();
+
+</script>
+
+</body>
+</html>s
